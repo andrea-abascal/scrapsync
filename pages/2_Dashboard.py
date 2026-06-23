@@ -4,11 +4,15 @@ import plotly.express as px
 import plotly.graph_objects as go
 import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+from lib.sidebar import render_sidebar
+from lib.icons import icon_title, icon_img
 from lib.mock_data import SCRAP_DF
 
-st.set_page_config(page_title="Dashboard — ScrapSync", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Dashboard — ScrapSync", page_icon="images/logo_S.png", layout="wide")
+render_sidebar()
+st.image("images/banner.png", use_container_width=True)
 
-st.title("📊 Inventory Dashboard")
+st.markdown(icon_title("icon_chart", "Inventory Dashboard"), unsafe_allow_html=True)
 st.caption("Monitor scrap inventory across all production stages")
 
 df = SCRAP_DF.copy()
@@ -19,12 +23,60 @@ if "logged_scraps" in st.session_state and st.session_state.logged_scraps:
     df = pd.concat([df, new_df], ignore_index=True)
 
 # ── KPI Cards ──────────────────────────────────────────────────────────────────
-st.subheader("Overview")
-k1, k2, k3, k4 = st.columns(4)
-k1.metric("Total Records", len(df))
-k2.metric("Available (kg)", f"{df[df['status']=='available']['quantity_kg'].sum():.0f}")
-k3.metric("Sold (kg)", f"{df[df['status']=='sold']['quantity_kg'].sum():.0f}")
-k4.metric("Discarded (kg)", f"{df[df['status']=='discarded']['quantity_kg'].sum():.0f}")
+total     = len(df)
+avail_kg  = df[df['status']=='available']['quantity_kg'].sum()
+sold_kg   = df[df['status']=='sold']['quantity_kg'].sum()
+disc_kg   = df[df['status']=='discarded']['quantity_kg'].sum()
+
+st.markdown(f"""
+<style>
+.kpi-grid {{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 8px 0 24px 0;
+}}
+.kpi-card {{
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px 24px 18px 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    border-left: 5px solid #1A237E;
+}}
+.kpi-label {{
+    font-size: 13px;
+    font-weight: 700;
+    color: #6B7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+}}
+.kpi-value {{
+    font-size: 34px;
+    font-weight: 800;
+    color: #1A237E;
+    line-height: 1.1;
+}}
+</style>
+<div class="kpi-grid">
+    <div class="kpi-card" style="border-color:#1A237E;">
+        <div class="kpi-label">Total Records</div>
+        <div class="kpi-value">{total}</div>
+    </div>
+    <div class="kpi-card" style="border-color:#22C55E;">
+        <div class="kpi-label">Available (kg)</div>
+        <div class="kpi-value">{avail_kg:.0f}</div>
+    </div>
+    <div class="kpi-card" style="border-color:#3B82F6;">
+        <div class="kpi-label">Sold (kg)</div>
+        <div class="kpi-value">{sold_kg:.0f}</div>
+    </div>
+    <div class="kpi-card" style="border-color:#EF5350;">
+        <div class="kpi-label">Discarded (kg)</div>
+        <div class="kpi-value">{disc_kg:.0f}</div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 st.divider()
 

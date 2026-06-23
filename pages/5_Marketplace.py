@@ -2,11 +2,15 @@ import streamlit as st
 import pandas as pd
 import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+from lib.sidebar import render_sidebar
+from lib.icons import icon_title, icon_img
 from lib.mock_data import SCRAP_DF
 
-st.set_page_config(page_title="Marketplace — ScrapSync", page_icon="🛒", layout="wide")
+st.set_page_config(page_title="Marketplace — ScrapSync", page_icon="images/logo_S.png", layout="wide")
+render_sidebar()
+st.image("images/banner.png", use_container_width=True)
 
-st.title("🛒 Scrap Marketplace")
+st.markdown(icon_title("icon_cart", "Scrap Marketplace"), unsafe_allow_html=True)
 st.caption("Browse available leather scrap from regional manufacturers")
 
 df = SCRAP_DF[SCRAP_DF["status"] == "available"].copy()
@@ -35,13 +39,40 @@ filtered = df[
     df["production_stage"].isin(filter_stage)
 ].copy()
 
-# ── Summary bar ────────────────────────────────────────────────────────────────
-col1, col2, col3 = st.columns(3)
-col1.metric("Listings Available", len(filtered))
-col2.metric("Total kg Available", f"{filtered['quantity_kg'].sum():.0f}")
-col3.metric("Suppliers", filtered["company"].nunique())
+# ── KPI cards ─────────────────────────────────────────────────────────────────
+st.markdown(f"""
+<style>
+.kpi-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }}
+.kpi-card {{
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    border-left: 5px solid #1A237E;
+}}
+.kpi-label {{ font-size: 14px; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }}
+.kpi-value {{ font-size: 32px; font-weight: 800; color: #1A237E; }}
+</style>
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Listings Available</div>
+        <div class="kpi-value">{len(filtered)}</div>
+    </div>
+    <div class="kpi-card" style="border-color:#22C55E;">
+        <div class="kpi-label">Total kg Available</div>
+        <div class="kpi-value">{filtered['quantity_kg'].sum():.0f}</div>
+    </div>
+    <div class="kpi-card" style="border-color:#F59E0B;">
+        <div class="kpi-label">Suppliers</div>
+        <div class="kpi-value">{filtered['company'].nunique()}</div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 st.divider()
+
+if "interests" not in st.session_state:
+    st.session_state.interests = set()
 
 if filtered.empty:
     st.warning("No listings match your filters. Try adjusting the sidebar.")
@@ -50,9 +81,9 @@ else:
     cols = st.columns(3)
     for i, (_, row) in enumerate(filtered.iterrows()):
         with cols[i % 3]:
-            grade_badge = {"A": "🟢 Grade A", "B": "🟡 Grade B", "C": "🔴 Grade C"}.get(row["ai_grade"], "⚪")
+            grade_icon = {"A": icon_img("icon_grade_a", 16), "B": icon_img("icon_grade_b", 16), "C": icon_img("icon_grade_c", 16)}.get(row["ai_grade"], "")
+            grade_badge = f'{grade_icon} Grade {row["ai_grade"]}'
             with st.container(border=True):
-                # Placeholder image (colour coded by material)
                 material_color = {
                     "Leather": "#8B4513", "Synthetic": "#607D8B",
                     "Rubber": "#424242", "Fabric": "#7B68EE"
@@ -66,13 +97,22 @@ else:
                     unsafe_allow_html=True,
                 )
                 st.markdown(f"**{row['material_type']} — {row['color']}**")
-                st.caption(f"{grade_badge} · {row['production_stage']}")
+                st.markdown(f'{grade_badge} · {row["production_stage"]}', unsafe_allow_html=True)
                 st.markdown(f"**{row['quantity_kg']} kg** · {row['size_category']}")
-                st.caption(f"📍 {row.get('city', row.get('company', 'Unknown'))}")
+                st.markdown(f'{icon_img("icon_pin", 14)} {row.get("city", row.get("company", "Unknown"))}', unsafe_allow_html=True)
                 st.caption(f"Best use: {row['ai_predicted_reuse']}")
 
-                if st.button("Express Interest", key=f"interest_{row['id']}", use_container_width=True):
-                    st.success(f"Interest logged for {row['id']}. Seller will be notified.")
+                is_interested = row["id"] in st.session_state.interests
+                btn_label = "Interest Expressed — Remove" if is_interested else "Express Interest"
+                btn_type  = "secondary" if is_interested else "primary"
+
+                if st.button(btn_label, key=f"interest_{row['id']}",
+                             use_container_width=True, type=btn_type):
+                    if is_interested:
+                        st.session_state.interests.discard(row["id"])
+                    else:
+                        st.session_state.interests.add(row["id"])
+                    st.rerun()
 
 st.divider()
 st.subheader("All Available Listings")

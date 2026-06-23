@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Shackle -->
+  <path d="M20 28 L20 20 C20 11, 44 11, 44 20 L44 28"
+        stroke="#1A237E" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <!-- Body -->
+  <rect x="10" y="28" width="44" height="30" rx="5" fill="#1A237E"/>
+  <!-- Keyhole circle -->
+  <circle cx="32" cy="40" r="5" fill="white"/>
+  <!-- Keyhole stem -->
+  <rect x="29.5" y="43" width="5" height="8" rx="2" fill="white"/>
+</svg>

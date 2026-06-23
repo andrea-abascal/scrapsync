@@ -2,20 +2,45 @@ import streamlit as st
 import pandas as pd
 import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+from lib.sidebar import render_sidebar
+from lib.icons import icon_title, icon_img
 from lib.claude_client import match_buyers
 from lib.mock_data import SCRAP_DF, BUYERS_DF
 
-st.set_page_config(page_title="Sales Leads — ScrapSync", page_icon="💼", layout="wide")
+st.set_page_config(page_title="Sales Leads — ScrapSync", page_icon="images/logo_S.png", layout="wide")
+render_sidebar()
+st.image("images/banner.png", use_container_width=True)
 
-st.title("💼 Sales Leads")
+st.markdown(icon_title("icon_briefcase", "Sales Leads"), unsafe_allow_html=True)
 st.caption("AI-powered buyer recommendations for your current available inventory")
 
 df = SCRAP_DF[SCRAP_DF["status"] == "available"].copy()
 buyers = BUYERS_DF.copy()
 
-col1, col2 = st.columns(2)
-col1.metric("Available Batches", len(df))
-col2.metric("Registered Buyers", len(buyers))
+st.markdown(f"""
+<style>
+.kpi-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }}
+.kpi-card {{
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    border-left: 5px solid #1A237E;
+}}
+.kpi-label {{ font-size: 14px; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }}
+.kpi-value {{ font-size: 32px; font-weight: 800; color: #1A237E; }}
+</style>
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Available Batches</div>
+        <div class="kpi-value">{len(df)}</div>
+    </div>
+    <div class="kpi-card" style="border-color:#22C55E;">
+        <div class="kpi-label">Registered Buyers</div>
+        <div class="kpi-value">{len(buyers)}</div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 st.divider()
 
@@ -59,7 +84,7 @@ for _, buyer in buyers.iterrows():
         col1, col2, col3 = st.columns([3, 2, 2])
         with col1:
             st.markdown(f"**{buyer['company']}** — {buyer['name']}")
-            st.caption(f"📍 {buyer['city']} · {buyer['type']}")
+            st.markdown(f'{icon_img("icon_pin", 13)} {buyer["city"]} · {buyer["type"]}', unsafe_allow_html=True)
         with col2:
             mats = buyer["materials"] if isinstance(buyer["materials"], list) else [buyer["materials"]]
             st.caption(f"Interested in: {', '.join(mats)}")

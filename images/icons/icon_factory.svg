@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Building body -->
+  <rect x="8" y="28" width="48" height="28" rx="2" fill="#1A237E"/>
+  <!-- Roof / top -->
+  <rect x="4" y="24" width="56" height="6" rx="2" fill="#1A237E"/>
+  <!-- Chimneys -->
+  <rect x="14" y="12" width="8" height="14" rx="2" fill="#1A237E"/>
+  <rect x="28" y="16" width="8" height="10" rx="2" fill="#1A237E"/>
+  <rect x="42" y="10" width="8" height="16" rx="2" fill="#1A237E"/>
+  <!-- Windows -->
+  <rect x="13" y="34" width="8" height="8" rx="1" fill="white"/>
+  <rect x="28" y="34" width="8" height="8" rx="1" fill="white"/>
+  <rect x="43" y="34" width="8" height="8" rx="1" fill="white"/>
+  <!-- Door -->
+  <rect x="26" y="44" width="12" height="12" rx="1" fill="white"/>
+  <!-- Smoke dots -->
+  <circle cx="18" cy="8" r="2.5" fill="#1A237E" opacity="0.4"/>
+  <circle cx="32" cy="12" r="2" fill="#1A237E" opacity="0.3"/>
+  <circle cx="46" cy="6" r="2.5" fill="#1A237E" opacity="0.4"/>
+</svg>

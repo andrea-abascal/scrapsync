@@ -3,12 +3,16 @@ import pandas as pd
 from datetime import datetime
 import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+from lib.sidebar import render_sidebar
+from lib.icons import icon_title, icon_img
 from lib.claude_client import grade_scrap
 from lib.mock_data import SCRAP_DF
 
-st.set_page_config(page_title="Log Scrap — ScrapSync", page_icon="🏭", layout="centered")
+st.set_page_config(page_title="Log Scrap — ScrapSync", page_icon="images/logo_S.png", layout="centered")
+render_sidebar()
+st.image("images/banner.png", use_container_width=True)
 
-st.title("🏭 Log Scrap")
+st.markdown(icon_title("icon_factory", "Log Scrap"), unsafe_allow_html=True)
 st.caption("Record scrap material from the production floor")
 
 if "logged_scraps" not in st.session_state:
@@ -25,11 +29,11 @@ cols = st.columns(len(steps))
 for i, (col, label) in enumerate(zip(cols, steps), start=1):
     with col:
         if i < st.session_state.step:
-            st.markdown(f"✅ **{label}**")
+            st.markdown(f'{icon_img("icon_check", 16)} **{label}**', unsafe_allow_html=True)
         elif i == st.session_state.step:
-            st.markdown(f"🔵 **{label}**")
+            st.markdown(f"**→ {label}**")
         else:
-            st.markdown(f"⬜ {label}")
+            st.markdown(f"{label}")
 
 st.divider()
 
@@ -90,7 +94,20 @@ elif st.session_state.step == 3:
             size_category = st.selectbox("Piece Size *", ["Small (<10cm)", "Medium (10–30cm)", "Large (>30cm)"])
         stage = st.selectbox("Production Stage *", ["Cutting", "Stitching", "Finishing"])
         tags = st.multiselect("Tags (optional)", ["reusable", "high-quality", "bulk", "urgent", "certified"])
-        submitted = st.form_submit_button("Submit & Grade with AI ✨", use_container_width=True, type="primary")
+
+        from lib.icons import svg_b64 as _svg_b64
+        _sparkle_w = _svg_b64("icon_sparkle_white")
+        st.markdown(f"""
+        <style>
+        div[data-testid="stForm"] button[kind="primaryFormSubmit"] {{
+            background-image: url("{_sparkle_w}");
+            background-repeat: no-repeat;
+            background-size: 18px 18px;
+            background-position: calc(50% + 102px) center;
+        }}
+        </style>
+        """, unsafe_allow_html=True)
+        submitted = st.form_submit_button("Submit & Grade with AI", use_container_width=True, type="primary")
 
     if submitted:
         form = st.session_state.form
@@ -98,18 +115,9 @@ elif st.session_state.step == 3:
             result = grade_scrap(
                 form["material_type"], form["color"], size_category, quantity_kg, stage
             )
-
-        grade_color = {"A": "🟢", "B": "🟡", "C": "🔴"}.get(result["grade"], "⚪")
-
-        st.success("Scrap logged successfully!")
-        st.divider()
-        st.subheader("AI Grading Result")
-        col1, col2, col3 = st.columns(3)
-        col1.metric("Grade", f"{grade_color} {result['grade']}")
-        col2.metric("Quantity", f"{quantity_kg} kg")
-        col3.metric("Best Use", result["best_use"])
-        st.info(f"**AI Analysis:** {result['reason']}")
-
+        # Persist result and logged record in session_state so they survive reruns
+        st.session_state.last_grade_result = result
+        st.session_state.last_grade_qty    = quantity_kg
         record = {
             "id": f"SCR-{1100 + len(st.session_state.logged_scraps)}",
             "company": "My Company",
@@ -128,16 +136,33 @@ elif st.session_state.step == 3:
             "photo_url": form.get("photo"),
         }
         st.session_state.logged_scraps.append(record)
+        st.rerun()
 
-        if st.button("Log Another Scrap", use_container_width=True):
-            st.session_state.step = 1
-            st.session_state.form = {}
-            st.rerun()
+# Show result card whenever we're on step 3 and have a saved result
+if st.session_state.step == 3 and "last_grade_result" in st.session_state:
+    result     = st.session_state.last_grade_result
+    quantity_kg = st.session_state.last_grade_qty
+    grade_color = {"A": "🟢", "B": "🟡", "C": "🔴"}.get(result["grade"], "⚪")
 
-    if st.session_state.step == 3:
-        if st.button("← Back"):
-            st.session_state.step = 2
-            st.rerun()
+    st.success("Scrap logged successfully!")
+    st.divider()
+    st.subheader("AI Grading Result")
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Grade", f"{grade_color} {result['grade']}")
+    col2.metric("Quantity", f"{quantity_kg} kg")
+    col3.metric("Best Use", result["best_use"])
+    st.info(f"**AI Analysis:** {result['reason']}")
+
+    if st.button("Log Another Scrap", use_container_width=True):
+        st.session_state.step = 1
+        st.session_state.form = {}
+        st.session_state.pop("last_grade_result", None)
+        st.session_state.pop("last_grade_qty", None)
+        st.rerun()
+
+    if st.button("← Back"):
+        st.session_state.step = 2
+        st.rerun()
 
 # ── Recent logs ────────────────────────────────────────────────────────────────
 if st.session_state.logged_scraps:

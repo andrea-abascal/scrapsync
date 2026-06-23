@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Arrow shaft -->
+  <line x1="32" y1="6" x2="32" y2="42" stroke="#1A237E" stroke-width="4" stroke-linecap="round"/>
+  <!-- Arrow head -->
+  <path d="M16 30 L32 46 L48 30" stroke="#1A237E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Tray base -->
+  <path d="M8 50 L8 56 C8 57.5, 9.5 58, 11 58 L53 58 C54.5 58, 56 57.5, 56 56 L56 50"
+        stroke="#1A237E" stroke-width="4" stroke-linecap="round" fill="none"/>
+</svg>

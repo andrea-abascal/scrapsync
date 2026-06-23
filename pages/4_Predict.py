@@ -2,12 +2,16 @@ import streamlit as st
 import pandas as pd
 import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+from lib.sidebar import render_sidebar
+from lib.icons import icon_title, icon_img
 from lib.claude_client import predict_scrap
 from lib.mock_data import SCRAP_DF
 
-st.set_page_config(page_title="Predict — ScrapSync", page_icon="🤖", layout="centered")
+st.set_page_config(page_title="Predict — ScrapSync", page_icon="images/logo_S.png", layout="centered")
+render_sidebar()
+st.image("images/banner.png", use_container_width=True)
 
-st.title("🤖 AI Production Prediction")
+st.markdown(icon_title("icon_brain", "AI Production Prediction"), unsafe_allow_html=True)
 st.caption("Enter a new shoe model order and AI will predict scrap output and resale strategy")
 
 df = SCRAP_DF.copy()
@@ -21,7 +25,20 @@ with st.form("predict_form"):
         order_qty = st.number_input("Units to Produce *", min_value=1, max_value=100000, value=500, step=50)
 
     primary_material = st.selectbox("Primary Material *", ["Leather", "Synthetic", "Rubber", "Fabric"])
-    submitted = st.form_submit_button("Predict Scrap Output ✨", use_container_width=True, type="primary")
+
+    from lib.icons import svg_b64 as _svg_b64
+    _sparkle_w = _svg_b64("icon_sparkle_white")
+    st.markdown(f"""
+    <style>
+    div[data-testid="stForm"] button[kind="primaryFormSubmit"] {{
+        background-image: url("{_sparkle_w}");
+        background-repeat: no-repeat;
+        background-size: 18px 18px;
+        background-position: calc(50% + 96px) center;
+    }}
+    </style>
+    """, unsafe_allow_html=True)
+    submitted = st.form_submit_button("Predict Scrap Output", use_container_width=True, type="primary")
 
 if submitted:
     if not model_name:
@@ -42,14 +59,63 @@ if submitted:
         st.divider()
         st.subheader("Prediction Results")
 
-        grade_color = {"A": "🟢", "B": "🟡", "C": "🔴"}.get(result.get("grade", "B"), "⚪")
-        conf_color = {"high": "🟢", "medium": "🟡", "low": "🔴"}.get(result.get("confidence", "medium"), "⚪")
+        grade      = result.get("grade", "B")
+        confidence = result.get("confidence", "medium").capitalize()
+        pred_kg    = result.get("predicted_kg", 0)
+        scrap_type = result.get("scrap_type", primary_material)
 
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Predicted Scrap", f"{result.get('predicted_kg', 0):.1f} kg")
-        k2.metric("Scrap Type", result.get("scrap_type", primary_material))
-        k3.metric("Expected Grade", f"{grade_color} {result.get('grade', 'B')}")
-        k4.metric("Confidence", f"{conf_color} {result.get('confidence', 'medium').capitalize()}")
+        grade_color = {"A": "#22C55E", "B": "#F59E0B", "C": "#EF5350"}.get(grade, "#9E9E9E")
+        conf_color  = {"High": "#22C55E", "Medium": "#F59E0B", "Low": "#EF5350"}.get(confidence, "#9E9E9E")
+
+        st.markdown(f"""
+<style>
+.kpi-grid-pred {{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 8px 0 20px 0;
+}}
+.kpi-card-pred {{
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px 24px 18px 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    border-left: 5px solid #1A237E;
+}}
+.kpi-label-pred {{
+    font-size: 13px;
+    font-weight: 700;
+    color: #6B7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+}}
+.kpi-value-pred {{
+    font-size: 30px;
+    font-weight: 800;
+    color: #1A237E;
+    line-height: 1.1;
+}}
+</style>
+<div class="kpi-grid-pred">
+    <div class="kpi-card-pred" style="border-color:#3B82F6;">
+        <div class="kpi-label-pred">Predicted Scrap</div>
+        <div class="kpi-value-pred">{pred_kg:.1f} kg</div>
+    </div>
+    <div class="kpi-card-pred" style="border-color:#1A237E;">
+        <div class="kpi-label-pred">Scrap Type</div>
+        <div class="kpi-value-pred">{scrap_type}</div>
+    </div>
+    <div class="kpi-card-pred" style="border-color:{grade_color};">
+        <div class="kpi-label-pred">Expected Grade</div>
+        <div class="kpi-value-pred" style="color:{grade_color};">{grade}</div>
+    </div>
+    <div class="kpi-card-pred" style="border-color:{conf_color};">
+        <div class="kpi-label-pred">Confidence</div>
+        <div class="kpi-value-pred" style="color:{conf_color};">{confidence}</div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
         st.info(f"**AI Insight:** {result.get('note', '')}")
 
@@ -71,7 +137,7 @@ if submitted:
         }
         segments = buyer_map.get(category, ["Accessories"])
         for seg in segments:
-            st.markdown(f"- 🎯 **{seg}** manufacturers")
+            st.markdown(f"- **{seg}** manufacturers")
 
 st.divider()
 st.subheader("Historical Scrap Averages by Material")

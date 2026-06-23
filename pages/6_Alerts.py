@@ -2,11 +2,22 @@ import streamlit as st
 import pandas as pd
 import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+from lib.sidebar import render_sidebar
+from lib.icons import icon_title, icon_img
 from lib.mock_data import SCRAP_DF
 
-st.set_page_config(page_title="Alerts — ScrapSync", page_icon="🔔", layout="centered")
+# Simulated supplier contacts keyed by company name
+SUPPLIER_CONTACTS = {
+    "Calzado León S.A.":       {"contact": "Ricardo Flores",  "email": "r.flores@calzadoleon.mx",      "phone": "+52 477 123 4567"},
+    "Manufacturas Monterrey":  {"contact": "Ana Gutiérrez",   "email": "a.gutierrez@mfgmty.mx",         "phone": "+52 81 9876 5432"},
+    "Footwear Guadalajara":    {"contact": "Luis Ramírez",    "email": "l.ramirez@footweargdl.mx",      "phone": "+52 33 3344 5566"},
+}
 
-st.title("🔔 Buyer Alerts")
+st.set_page_config(page_title="Alerts — ScrapSync", page_icon="images/logo_S.png", layout="centered")
+render_sidebar()
+st.image("images/banner.png", use_container_width=True)
+
+st.markdown(icon_title("icon_bell", "Buyer Alerts"), unsafe_allow_html=True)
 st.caption("Get notified when materials you frequently buy become available")
 
 if "alerts" not in st.session_state:
@@ -21,7 +32,7 @@ with st.form("alert_form"):
     with col2:
         min_qty = st.number_input("Minimum Quantity (kg)", min_value=1.0, value=20.0, step=5.0)
     max_distance = st.slider("Maximum Distance (km)", 10, 500, 150)
-    submitted = st.form_submit_button("Save Alert 🔔", use_container_width=True, type="primary")
+    submitted = st.form_submit_button("Save Alert", use_container_width=True, type="primary")
 
 if submitted:
     alert = {
@@ -50,7 +61,7 @@ else:
         with st.container(border=True):
             col1, col2, col3 = st.columns([2, 2, 1])
             col1.markdown(f"**{alert['material']}** — min {alert['min_qty_kg']} kg")
-            col2.markdown(f"📍 Within {alert['max_distance_km']} km")
+            col2.markdown(f'{icon_img("icon_pin", 14)} Within {alert["max_distance_km"]} km', unsafe_allow_html=True)
             col3.markdown("🟢 Active" if alert["active"] else "⚫ Paused")
 
 # ── Matching listings ──────────────────────────────────────────────────────────
@@ -77,12 +88,24 @@ if matched:
             col1, col2, col3 = st.columns([3, 2, 1])
             with col1:
                 st.markdown(f"**{row['material_type']} — {row['color']}** ({row['quantity_kg']} kg)")
-                st.caption(f"📍 {row.get('city', row.get('company', ''))} · Grade {row['ai_grade']} · {row['ai_predicted_reuse']}")
+                st.markdown(f'{icon_img("icon_pin", 14)} {row.get("city", row.get("company", ""))} · Grade {row["ai_grade"]} · {row["ai_predicted_reuse"]}', unsafe_allow_html=True)
             with col2:
                 st.caption(f"Matches: *{row['matched_alert']}*")
                 st.caption(f"Listed: {row['created_at']}")
             with col3:
-                st.button("Contact", key=f"contact_{row['id']}", type="primary")
-    st.success(f"🔔 {len(result)} listing(s) match your current alerts!")
+                company = row.get("company", "")
+                info = SUPPLIER_CONTACTS.get(company, {
+                    "contact": "ScrapSync Team",
+                    "email": "hello@scrapsync.mx",
+                    "phone": "+52 477 000 0000",
+                })
+                with st.popover("Contact", use_container_width=True):
+                    st.markdown(f"**{company}**")
+                    st.divider()
+                    st.markdown(f"👤 {info['contact']}")
+                    st.markdown(f"📧 {info['email']}")
+                    st.markdown(f"📱 {info['phone']}")
+                    st.caption("This is simulated demo data.")
+    st.success(f"{len(result)} listing(s) match your current alerts!")
 else:
     st.info("No matching listings right now. You'll be notified when new stock arrives.")

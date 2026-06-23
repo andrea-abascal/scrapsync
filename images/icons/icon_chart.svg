@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Axes -->
+  <line x1="10" y1="54" x2="10" y2="8" stroke="#1A237E" stroke-width="3" stroke-linecap="round"/>
+  <line x1="10" y1="54" x2="56" y2="54" stroke="#1A237E" stroke-width="3" stroke-linecap="round"/>
+  <!-- Bar 1 -->
+  <rect x="16" y="36" width="10" height="18" rx="2" fill="#1A237E"/>
+  <!-- Bar 2 -->
+  <rect x="31" y="22" width="10" height="32" rx="2" fill="#1A237E"/>
+  <!-- Bar 3 -->
+  <rect x="46" y="12" width="10" height="42" rx="2" fill="#1A237E" opacity="0.7"/>
+  <!-- Trend line -->
+  <polyline points="21,36 36,22 51,12" stroke="#1A237E" stroke-width="2" stroke-dasharray="3 2" stroke-linecap="round" fill="none" opacity="0.4"/>
+</svg>
